@@ -84,6 +84,20 @@ class BinanceFutureContinuousKlineTest {
   }
 
   @Test
+  void tradFiPerpetualsAlsoSubscribeAndStoreTheirContinuousStreamInOrdinaryMode() throws Exception {
+    Fixture f = fixture(false, "string", List.of(symbol("ADAUSDT", "ADAUSDT", "TRADIFI_PERPETUAL"),
+        symbol("BTCUSDT", "BTCUSDT", "PERPETUAL")));
+
+    assertThat(f.service.buildExpectedTopics()).containsExactlyInAnyOrder("!ticker@arr",
+        ORDINARY_TOPIC, "adausdt_tradifi_perpetual@continuousKline_1h",
+        "adausdt@kline_1d", "adausdt_tradifi_perpetual@continuousKline_1d",
+        "btcusdt@kline_1h", "btcusdt@kline_1d");
+    ObjectNode tradFi = fixtureMessage(true).put("ct", "TRADIFI_PERPETUAL");
+    assertThat(f.service.getKlineEventMessageHandler().apply(message(tradFi, false))).isTrue();
+    assertThat(f.service.klineSetMap).containsKey(new KlineSetKey("ADAUSDT", "1h"));
+  }
+
+  @Test
   void rollingDatedAndUnknownContractsKeepOrdinaryStreams() {
     Fixture f = fixture(true, "string", List.of(
         symbol("ADAUSDT", "ADAUSDT", "PERPETUAL"),

@@ -71,6 +71,12 @@ public class BinanceFutureKlineServiceImpl extends AbstractKlineService<BinanceF
   }
 
   @Override
+  protected String buildSupplementalKlineSubscriptionTopic(String symbol, String interval) {
+    // shortcut: the topic cache keys on the trading symbol set, not on contract types, which Binance does not change for a listed symbol.
+    return continuousKlineStream.tradFiTopic(symbol, interval);
+  }
+
+  @Override
   public List<Kline> queryKlines0(String symbol, String interval, Long startTime, Long endTime, Integer limit) {
     Call<List<Object[]>> klinesCall = binanceFutureClient.getKlines(symbol, interval, startTime, endTime, getLimit(limit));
     List<Object[]> responseBody = ClientUtil.getResponseBody(klinesCall,

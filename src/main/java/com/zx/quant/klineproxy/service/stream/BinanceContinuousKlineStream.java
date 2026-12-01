@@ -16,8 +16,10 @@ import org.apache.commons.lang3.StringUtils;
 /** Futures continuous-stream protocol and its pair/contract-to-symbol mapping. */
 public final class BinanceContinuousKlineStream extends AbstractBinanceKlineStream {
 
+  private static final String TRADIFI_PERPETUAL = "TRADIFI_PERPETUAL";
+
   // A rolling quarterly series is not a single dated contract's history.
-  private static final Set<String> CONTRACT_TYPES = Set.of("PERPETUAL", "TRADIFI_PERPETUAL");
+  private static final Set<String> CONTRACT_TYPES = Set.of("PERPETUAL", TRADIFI_PERPETUAL);
 
   private final Supplier<BinanceFutureExchange> exchangeSupplier;
 
@@ -36,6 +38,12 @@ public final class BinanceContinuousKlineStream extends AbstractBinanceKlineStre
   public String subscriptionTopic(String symbol, String interval) {
     Contract contract = currentRoutes().bySymbol().get(symbol);
     return contract != null ? contract.topic(interval) : null;
+  }
+
+  /** The continuous topic of a TradFi perpetual, subscribed in addition to its ordinary stream; null otherwise. */
+  public String tradFiTopic(String symbol, String interval) {
+    Contract contract = currentRoutes().bySymbol().get(symbol);
+    return contract != null && TRADIFI_PERPETUAL.equals(contract.contractType()) ? contract.topic(interval) : null;
   }
 
   @Override

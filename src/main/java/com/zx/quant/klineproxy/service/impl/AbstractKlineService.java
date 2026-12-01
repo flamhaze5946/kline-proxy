@@ -1584,6 +1584,11 @@ public abstract class AbstractKlineService<T extends WebSocketClient> implements
     return topic != null ? topic : buildSymbolUpdateTopic(symbol, interval);
   }
 
+  /** An extra topic subscribed alongside the selected one; null when none. */
+  protected String buildSupplementalKlineSubscriptionTopic(String symbol, String interval) {
+    return null;
+  }
+
   private Map<String, StreamSubscriptionState> getKlineSubscriptionState() {
     return getSubscribeIntervals().stream().collect(Collectors.toUnmodifiableMap(IntervalEnum::code, interval -> {
       AbstractBinanceKlineStream stream = getKlineStreamForInterval(interval.code());
@@ -2469,8 +2474,11 @@ public abstract class AbstractKlineService<T extends WebSocketClient> implements
       List<String> subscribeSymbols = getSubscribeSymbols(symbols,
           CommonUtil.getEnumByCode(interval, IntervalEnum.class));
       for (String symbol : subscribeSymbols) {
-        String topic = buildKlineSubscriptionTopic(symbol, interval);
-        topics.add(topic);
+        topics.add(buildKlineSubscriptionTopic(symbol, interval));
+        String supplementalTopic = buildSupplementalKlineSubscriptionTopic(symbol, interval);
+        if (supplementalTopic != null) {
+          topics.add(supplementalTopic);
+        }
       }
     }
     return topics;
